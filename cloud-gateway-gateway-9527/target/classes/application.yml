@@ -1,0 +1,74 @@
+# =========================
+#       路由写死的方式
+# =========================
+#server:
+#  port: 9527  #使用统一网关，不再暴露真实的8001等微服务端口
+#spring:
+#  application:
+#    name: cloud-gateway
+#  cloud:
+#    gateway:
+#      routes:
+#        - id: payment_routh #payment_route 路由的ID 没有固定规则但要求唯一,建议配合服务名
+#          uri: http://localhost:8001  #匹配后提供服务的路由地址
+#          predicates:
+#            - Path=/payment/get/**  #断言,路径相匹配的进行路由
+#
+#        - id: payment_routh2
+#          uri: http://localhost:8001
+#          predicates:
+#            - Path=/payment/lb/**   #访问http://localhost:9527/payment/lb能直接到无参数的lb接口
+
+# =========================
+#       动态路由方式
+# =========================
+server:
+  port: 9527  #
+spring:
+  application:
+    name: cloud-gateway
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true  #开启注册中心路由功能,利用微服务名进行路由,不需要再关注端口
+      #lower-case-service-id: true
+      # 每个服务的rest接口都可以作为一个路由，意思是，想要访问8001服务的/payment/get/**接口时，9527网关在前面挡住了，
+      # 需要经过这个网关的处理才能进入8001这个服务的接口内
+      routes:
+        - id: payment_routh_hight
+          #          uri: http://localhost:8001
+          uri: lb://cloud-payment-service # 匹配后提供服务的路由地址;  lb就添加了负载均衡
+          predicates:
+            - Path=/payment/get/**
+            - After=2021-01-08T16:00:00.485+08:00[Asia/Shanghai] #多种断言并用，是and的关系，表示如果在服务下找到path定义的路径并且访问时间在after时间之后，才能正常访问这个网关
+            - Before=2023-01-08T16:00:00.485+08:00[Asia/Shanghai]
+           # - Between=2021-01-08T16:00:00.485+08:00[Asia/Shanghai]，2023-01-08T16:00:00.485+08:00[Asia/Shanghai]
+            - Cookie=username,wuchuru  #带cookie的访问，k,v键值对对应用户名
+            - Header=X-Request-Id,\d+  #请求头要有X-Request-Id属性，并且值为整数的表达式
+            - Host=**.yumbo.top,**.huashengshu.top
+            - Method=GET,POST
+            - Query=green #请求参数要包含green参数,路由才生效
+            - RemoteAddr=192.168.1.1/24 #请求的远程地址是192.168.1.10，则此路由匹配
+            - Weight=group1, 8 #这条路径将把80%的流量转发到payment_routh_hight，并将20%的流量转发到payment_routh_low
+
+        - id: payment_routh_low
+          uri: lb://cloud-payment-service # 匹配后提供服务的路由地址;  lb就添加了负载均衡
+          predicates:
+            - Path=/payment/get/**
+            - Weight=group1, 2
+
+        - id: payment_routh2
+          #          uri: http://localhost:8001
+          uri: lb://cloud-payment-service
+          predicates:
+            - Path=/payment/lb/**
+
+eureka:
+  instance:
+    hostname: cloud-gateway-service
+  client:
+    register-with-eureka: true    #表识不向注册中心注册自己
+    fetch-registry: true   #表示自己就是注册中心，职责是维护服务实例，并不需要去检索服务
+    service-url:
+      defaultZone: http://eureka7001.com:7001/eureka/

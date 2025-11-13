@@ -1,0 +1,31 @@
+server:
+  port: 3344
+
+spring:
+  application:
+    name: cloud-config-center #注册进eureka的服务名
+  cloud:
+    config:
+      server:
+        git:
+          uri: https://github.com/Rosabb/springcloud-config.git  #git仓库
+          #搜索目录
+          search-paths:
+            - springcloud-config
+          username: rosabb
+          password: 19970216wo
+      #读取分支
+      label: master
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:7001/eureka
+
+#3366 需要.
+# rabbitmq 相关配置,暴露bus刷新配置的断点,发送
+management:
+  endpoints: #暴露bus刷新配置的断点
+    web:
+      exposure:
+        include: "bus-refresh"

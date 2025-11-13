@@ -1,0 +1,30 @@
+server:
+  port: 8002
+spring:
+  application:
+    name: cloud-payment-service  #告诉eureka server，我是哪个client
+  datasource:
+    #当前数据源操作类型
+    type: com.alibaba.druid.pool.DruidDataSource
+    #mysql驱动包
+    driver-class-name: org.gjt.mm.mysql.Driver
+    url: jdbc:mysql://localhost:3306/cloud2020?useUnicode=true&characterEncoding=utf8&useSSL=false
+    username: root
+    password: 123456
+
+eureka:
+  client:
+    register-with-eureka: true  #注册自己为client
+    fetch-registry: true  #检索服务
+    service-url:
+      # 注册总心地址
+      #defaultZone: http://localhost:7001/eureka
+      defaultZone: http://eureka7001.com:7001/eureka,http://eureka7002.com:7002/eureka,,http://eureka7003.com:7003/eureka
+  instance:
+    instance-id: wcr-payment8002  #修改主机i命名规范，加公司项目组前缀等等
+    prefer-ip-address: true   #访问路径可以显示ip地址
+
+mybatis:
+  mapperLocations: classpath:mapper/*.xml
+  #所有entity别名类所在包
+  type-aliases-package: com.george.springcloud.entities

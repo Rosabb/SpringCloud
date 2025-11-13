@@ -1,0 +1,14 @@
+server:
+  port: 9002
+spring:
+  application:
+    name: nacos-payment-provider
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8848 #nacos注册中心网址
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"  #把所有接口暴露出去，让服务注册中心发现

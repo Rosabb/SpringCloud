@@ -1,0 +1,18 @@
+server:
+  port: 7001
+
+eureka:
+  instance:
+    hostname: eureka7001.com
+  client:  #这里小心缩进，最好跟据提示走，不能报黄色警告！！！
+    register-with-eureka: false  #不注册自己
+    fetch-registry: false  #表示自己端是注册中心，我的职责是维护服务实例，并不需要去检索服务
+    service-url:
+      #设置与eureka server交互的地址，查询服务和注册服务都需要这个地址
+      #defaultZone: http://eureka7002.com:7002/eureka/,http://eureka7003.com:7003/eureka/  #集群指向其他eureka
+     defaultZone: http://${eureka.instance.hostname}:${server.port}/eureka/
+
+  server:
+    # 关闭自我保护机制，保证不可用服务被及时剔除
+    enable-self-preservation: false   #关闭保护机制，铲掉没有心跳包的微服务
+    eviction-interval-timer-in-ms: 2000   #两秒后没有收到心跳包，默认90秒
